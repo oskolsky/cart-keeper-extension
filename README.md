@@ -8,7 +8,7 @@ A Chrome extension that lets you save products from online stores into one local
 
 - Save products directly from schema.org product pages and supported store-specific product pages
 - Detect strict generic product pages when schema.org is missing
-- Store-specific fallback integration: Trodo
+- Store-specific fallback integrations: Trodo, Steam, Amazon, Wildberries
 - View saved products in a clean popup UI
 - Groups saved products by marketplace
 - Displays product image, price, and last save date
@@ -25,9 +25,9 @@ marketplace URL, and last save date in `chrome.storage.local`.
 
 Product detection has three layers:
 
-1. **schema.org product data** — first, Cart Keeper looks for structured product data with an offer. This is the most reliable generic path because many stores expose `Product` and `Offer` data for search engines.
-2. **Store-specific integrations** — if structured data is not available, Cart Keeper checks supported store adapters, such as Trodo, where the product layout is known.
-3. **Generic product signals** — if there is no schema.org data or supported adapter, Cart Keeper looks for strong signals such as a product title, image, price, and buy/add-to-cart controls.
+1. **Store-specific integrations** — first, Cart Keeper checks supported store adapters, such as Trodo, Steam, Amazon, and Wildberries, where the product layout is known.
+2. **schema.org product data** — if there is no store-specific match, Cart Keeper looks for structured product data with an offer. This is the most reliable generic path because many stores expose `Product` and `Offer` data for search engines.
+3. **Generic product signals** — if there is no supported adapter or schema.org data, Cart Keeper looks for strong signals such as a product title, image, price, and buy/add-to-cart controls.
 
 See the user-facing [How it works](./public/how-it-works.html) page for the short product explanation.
 
@@ -77,11 +77,11 @@ npm run build
 
 ### 7. Marketplace integrations
 
-Marketplace support is split into two layers:
+Marketplace support is split into three layers:
 
-1. Use the default schema.org adapter for stores that expose product data.
-2. Add a content adapter in `src/content/adapters` when a store needs a dedicated fallback parser.
-3. Register store-specific fallbacks after the schema.org adapter and before the generic adapter in `src/content/adapters/index.ts`.
+1. Add a content adapter in `src/content/adapters/stores` when a store needs a dedicated parser.
+2. Register store-specific adapters before the generic adapters in `src/content/adapters/index.ts`.
+3. Use the default schema.org adapter for stores that expose product data.
 4. Keep the generic adapter last because it is heuristic-based.
 
 Adapters are responsible for detecting product pages and returning a normalized `Product`.

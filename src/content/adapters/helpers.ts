@@ -44,6 +44,16 @@ const CURRENCY_CODES = [
     'COP',
     'PEN',
     'ZAR',
+    'AED',
+    'SAR',
+    'EGP',
+    'BYN',
+    'KZT',
+    'AMD',
+    'UZS',
+    'KGS',
+    'TJS',
+    'GEL',
 ]
 
 const CURRENCY_SYMBOLS = [
@@ -69,6 +79,7 @@ const CURRENCY_SYMBOLS = [
     '₪',
     '฿',
     '₱',
+    '₸',
 ]
 
 const PRICE_PATTERN = /\d+(?:[.,\s]\d{3})*(?:[.,]\d{1,2})?/
@@ -83,10 +94,8 @@ export const matchesHostname = (domain: string) => {
     return hostname === domain || hostname.endsWith(`.${domain}`)
 }
 
-export const matchesSecondLevelDomain = (domain: string) => {
-    const hostnameParts = window.location.hostname.toLowerCase().split('.')
-
-    return hostnameParts.at(-2) === domain
+export const matchesAnyHostname = (domains: string[]) => {
+    return domains.some(domain => matchesHostname(domain))
 }
 
 export const getMetaContent = (selector: string) => {
@@ -152,6 +161,28 @@ export const getFirstParsedPrice = (
     }
 
     return null
+}
+
+export const getMetaParsedPrice = () => {
+    const priceText =
+        getMetaContent('meta[property="product:price:amount"]') ||
+        getMetaContent('meta[property="og:price:amount"]')
+    if (!priceText) return null
+
+    const price = parsePriceText(priceText, {
+        requireCurrency: false,
+    })
+    if (!price) return null
+
+    const currency =
+        price.currency ||
+        getMetaContent('meta[property="product:price:currency"]') ||
+        getMetaContent('meta[property="og:price:currency"]')
+
+    return {
+        ...price,
+        currency,
+    }
 }
 
 export const parsePriceValue = (text: string) => {

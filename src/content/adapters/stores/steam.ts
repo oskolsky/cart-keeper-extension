@@ -1,13 +1,15 @@
-import type { MarketplaceAdapter } from '../../types'
+import type { MarketplaceAdapter } from '../../../types'
 import {
     buildProduct,
     getCanonicalUrl,
     getFirstElementValue,
     getMetaContent,
-    matchesHostname,
+    matchesAnyHostname,
     parsePriceText,
     toAbsoluteUrl,
-} from './helpers'
+} from '../helpers'
+
+const STEAM_DOMAINS = ['store.steampowered.com']
 
 const NAME_SELECTORS = ['.apphub_AppName', '#appHubAppName']
 const IMAGE_SELECTORS = ['meta[property="og:image"]', '.game_header_image_full', '.apphub_AppIcon img']
@@ -60,7 +62,7 @@ const getPrice = () => {
 }
 
 const isProductPage = () => {
-    return matchesHostname('store.steampowered.com') && isSteamAppUrl() && Boolean(getName())
+    return matchesAnyHostname(STEAM_DOMAINS) && isSteamAppUrl() && Boolean(getName())
 }
 
 const parseProduct = () => {
