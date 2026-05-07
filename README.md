@@ -2,7 +2,7 @@
 
 A Chrome extension that lets you save products from online stores into one local list.
 
-[![Main Screenshot](./public/screenshots/main.png)](./public/screenshots/main.png)
+[![Main Screenshot](./public/images/promo.jpg)](./public/images/promo.jpg)
 
 ## Features
 
