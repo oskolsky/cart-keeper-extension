@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Cart Keeper",
+  "name": "Cart Keeper Shopping Wishlist",
   "version": "1.0.6",
-  "description": "Save products from online stores in one local list",
+  "description": "Save products from online stores to one private wishlist. Works with Amazon, Steam, Wildberries and more. No account needed.",
   "permissions": ["storage"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "content_scripts": [
