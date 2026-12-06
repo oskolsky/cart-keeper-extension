@@ -1,61 +1,69 @@
-import type { Product } from '../../types'
-import { getPageMarketplaceName, getPageMarketplaceUrl } from './marketplace'
+import type { Product } from '@/utils/types'
 
 export type ParsedPrice = {
     currency: string
     value: number
 }
 
+export type PriceTextOptions = {
+    allowFree?: boolean
+    requireCurrency?: boolean
+}
+
 const CURRENCY_CODES = [
-    'USD',
+    'AED',
+    'AMD',
+    'AUD',
+    'BGN',
+    'BRL',
+    'BYN',
+    'CAD',
+    'CHF',
+    'CLP',
+    'CNY',
+    'COP',
+    'CZK',
+    'DKK',
+    'EGP',
     'EUR',
     'GBP',
-    'RUB',
-    'CAD',
-    'AUD',
-    'NZD',
-    'PLN',
-    'BRL',
-    'JPY',
-    'KRW',
-    'CNY',
-    'TRY',
-    'UAH',
-    'CHF',
-    'NOK',
-    'SEK',
-    'DKK',
-    'CZK',
-    'HUF',
-    'RON',
-    'BGN',
-    'MXN',
-    'SGD',
-    'HKD',
-    'TWD',
-    'THB',
-    'IDR',
-    'MYR',
-    'PHP',
-    'VND',
-    'INR',
-    'ILS',
-    'CLP',
-    'COP',
-    'PEN',
-    'ZAR',
-    'AED',
-    'SAR',
-    'EGP',
-    'BYN',
-    'KZT',
-    'AMD',
-    'UZS',
-    'KGS',
-    'TJS',
     'GEL',
+    'HKD',
+    'HUF',
+    'IDR',
+    'ILS',
+    'INR',
+    'JPY',
+    'KGS',
+    'KRW',
+    'KZT',
+    'MXN',
+    'MYR',
+    'NOK',
+    'NZD',
+    'PEN',
+    'PHP',
+    'PLN',
+    'RON',
+    'RUB',
+    'SAR',
+    'SEK',
+    'SGD',
+    'THB',
+    'TJS',
+    'TRY',
+    'TWD',
+    'UAH',
+    'USD',
+    'UZS',
+    'VND',
+    'ZAR',
 ]
 
+// Case-sensitive, so words such as "try" or "amd" in a price block are not taken for currency codes.
+const CURRENCY_CODE_PATTERNS = CURRENCY_CODES.map(code => ({ code, pattern: new RegExp(`\\b${code}\\b`) }))
+
+// Longer symbols come first, so "R$" is not read as "$".
 const CURRENCY_SYMBOLS = [
     'R$',
     'CA$',
@@ -82,24 +90,30 @@ const CURRENCY_SYMBOLS = [
     '₸',
 ]
 
+const RUBLE_SYMBOLS = ['руб.', 'руб', 'р.', '₽']
+
+const FREE_PRICE_PATTERN = /free(?:\s+to\s+play)?|бесплатно|gratis/i
+
+const META_PRICE_AMOUNT_SELECTORS = ['meta[property="product:price:amount"]', 'meta[property="og:price:amount"]']
+
+const META_PRICE_CURRENCY_SELECTORS = ['meta[property="product:price:currency"]', 'meta[property="og:price:currency"]']
+
 const PRICE_PATTERN = /\d+(?:[.,\s]\d{3})*(?:[.,]\d{1,2})?/
 
-export const normalizeText = (text: string) => {
-    return text.replace(/\s+/g, ' ').trim()
-}
-
-export const matchesHostname = (domain: string) => {
-    const hostname = window.location.hostname.toLowerCase()
-
-    return hostname === domain || hostname.endsWith(`.${domain}`)
-}
+// Page
 
 export const matchesAnyHostname = (domains: string[]) => {
-    return domains.some(domain => matchesHostname(domain))
+    const hostname = window.location.hostname.toLowerCase()
+
+    return domains.some(domain => hostname === domain || hostname.endsWith(`.${domain}`))
 }
 
-export const getMetaContent = (selector: string) => {
-    return document.querySelector<HTMLMetaElement>(selector)?.content?.trim() ?? ''
+export const getPageMarketplaceName = () => {
+    return window.location.hostname.replace(/^www\./, '')
+}
+
+export const getPageMarketplaceUrl = () => {
+    return window.location.origin
 }
 
 export const getCanonicalUrl = () => {
@@ -107,22 +121,39 @@ export const getCanonicalUrl = () => {
 }
 
 export const toAbsoluteUrl = (url: string, fallback = '') => {
-    if (!url) return fallback
+    if (!url) {
+        return fallback
+    }
 
     try {
         return new URL(url, window.location.href).toString()
-    } catch {
+    } catch (error) {
         return fallback
     }
 }
 
+// Elements
+
+export const getMetaContent = (selector: string) => {
+    return document.querySelector<HTMLMetaElement>(selector)?.content?.trim() ?? ''
+}
+
 export const readElementValue = (element: Element | null) => {
-    if (!element) return ''
-    if (element instanceof HTMLMetaElement) return element.content.trim()
-    if (element instanceof HTMLImageElement) {
-        return element.currentSrc || element.src || element.dataset.src || element.getAttribute('data-src') || ''
+    if (!element) {
+        return ''
     }
-    if (element instanceof HTMLAnchorElement) return element.href.trim()
+
+    if (element instanceof HTMLMetaElement) {
+        return element.content.trim()
+    }
+
+    if (element instanceof HTMLImageElement) {
+        return element.currentSrc || element.src || element.dataset.src || ''
+    }
+
+    if (element instanceof HTMLAnchorElement) {
+        return element.href.trim()
+    }
 
     return (
         element.textContent?.trim() ||
@@ -135,59 +166,28 @@ export const readElementValue = (element: Element | null) => {
 export const getFirstElementValue = (selectors: string[], root: ParentNode = document) => {
     for (const selector of selectors) {
         const value = readElementValue(root.querySelector(selector))
-        if (value) return value
+
+        if (value) {
+            return value
+        }
     }
 
     return ''
 }
 
-export const getFirstParsedPrice = (
-    selectors: string[],
-    {
-        limit = 40,
-        root = document,
-        priceOptions,
-    }: {
-        limit?: number
-        priceOptions?: Parameters<typeof parsePriceText>[1]
-        root?: ParentNode
-    } = {},
-) => {
-    const priceElements = selectors.flatMap(selector => Array.from(root.querySelectorAll<HTMLElement>(selector)))
+// Prices
 
-    for (const element of priceElements.slice(0, limit)) {
-        const price = parsePriceText(readElementValue(element), priceOptions)
-        if (price) return price
-    }
-
-    return null
+export const normalizeText = (text: string) => {
+    return text.replace(/\s+/g, ' ').trim()
 }
 
-export const getMetaParsedPrice = () => {
-    const priceText =
-        getMetaContent('meta[property="product:price:amount"]') ||
-        getMetaContent('meta[property="og:price:amount"]')
-    if (!priceText) return null
-
-    const price = parsePriceText(priceText, {
-        requireCurrency: false,
-    })
-    if (!price) return null
-
-    const currency =
-        price.currency ||
-        getMetaContent('meta[property="product:price:currency"]') ||
-        getMetaContent('meta[property="og:price:currency"]')
-
-    return {
-        ...price,
-        currency,
-    }
-}
-
+/** Reads the first number in the text. A single separator followed by three digits is a thousands separator. */
 export const parsePriceValue = (text: string) => {
     const priceMatch = normalizeText(text).match(PRICE_PATTERN)
-    if (!priceMatch) return null
+
+    if (!priceMatch) {
+        return null
+    }
 
     const normalizedPrice = priceMatch[0].replace(/\s/g, '')
     const lastDotIndex = normalizedPrice.lastIndexOf('.')
@@ -195,54 +195,91 @@ export const parsePriceValue = (text: string) => {
     const separatorIndex = Math.max(lastDotIndex, lastCommaIndex)
 
     if (separatorIndex > -1 && normalizedPrice.length - separatorIndex - 1 === 3) {
-        const value = Number(normalizedPrice.replace(/[.,]/g, ''))
-        return Number.isNaN(value) ? null : value
+        return toPriceNumber(normalizedPrice.replace(/[.,]/g, ''))
     }
 
     const decimalSeparator = lastDotIndex > lastCommaIndex ? '.' : ','
-    const value = Number(
-        normalizedPrice
-            .replace(new RegExp(`\\${decimalSeparator === '.' ? ',' : '.'}`, 'g'), '')
-            .replace(decimalSeparator, '.'),
-    )
+    const thousandsSeparator = decimalSeparator === '.' ? ',' : '.'
 
-    return Number.isNaN(value) ? null : value
+    return toPriceNumber(normalizedPrice.replaceAll(thousandsSeparator, '').replace(decimalSeparator, '.'))
 }
 
 export const parseCurrency = (text: string) => {
     const symbol = CURRENCY_SYMBOLS.find(currencySymbol => text.includes(currencySymbol))
+
     if (symbol) {
-        return ['руб.', 'руб', 'р.', '₽'].includes(symbol) ? 'RUB' : symbol
+        return RUBLE_SYMBOLS.includes(symbol) ? 'RUB' : symbol
     }
 
-    return CURRENCY_CODES.find(currencyCode => new RegExp(`\\b${currencyCode}\\b`, 'i').test(text)) ?? ''
+    return CURRENCY_CODE_PATTERNS.find(({ pattern }) => pattern.test(text))?.code ?? ''
 }
 
 export const parsePriceText = (
     text: string,
-    { allowFree = false, requireCurrency = true }: { allowFree?: boolean; requireCurrency?: boolean } = {},
+    { allowFree = false, requireCurrency = true }: PriceTextOptions = {},
 ): ParsedPrice | null => {
     const normalizedText = normalizeText(text)
-    if (!normalizedText) return null
 
-    if (allowFree && /free(?:\s+to\s+play)?|бесплатно|gratis/i.test(normalizedText)) {
-        return {
-            currency: '',
-            value: 0,
-        }
+    if (!normalizedText) {
+        return null
     }
 
     const currency = parseCurrency(normalizedText)
-    if (requireCurrency && !currency) return null
-
     const value = parsePriceValue(normalizedText)
-    if (value === null) return null
+
+    if (value !== null && (currency || !requireCurrency)) {
+        return { currency, value }
+    }
+
+    // Checked after a real price, so text such as "Free demo" next to a price does not make the product free.
+    if (allowFree && FREE_PRICE_PATTERN.test(normalizedText)) {
+        return { currency: '', value: 0 }
+    }
+
+    return null
+}
+
+export const getFirstParsedPrice = (
+    selectors: string[],
+    {
+        limit = 40,
+        priceOptions,
+        root = document,
+    }: { limit?: number; priceOptions?: PriceTextOptions; root?: ParentNode } = {},
+) => {
+    const priceElements = selectors.flatMap(selector => Array.from(root.querySelectorAll<HTMLElement>(selector)))
+
+    for (const element of priceElements.slice(0, limit)) {
+        const price = parsePriceText(readElementValue(element), priceOptions)
+
+        if (price) {
+            return price
+        }
+    }
+
+    return null
+}
+
+export const getMetaParsedPrice = (amountSelectors = META_PRICE_AMOUNT_SELECTORS) => {
+    const priceText = getFirstMetaContent(amountSelectors)
+
+    if (!priceText) {
+        return null
+    }
+
+    const price = parsePriceText(priceText, { requireCurrency: false })
+
+    if (!price) {
+        return null
+    }
 
     return {
-        currency,
-        value,
+        ...price,
+        currency: price.currency || getFirstMetaContent(META_PRICE_CURRENCY_SELECTORS),
     }
 }
+
+// Product
 
 export const buildProduct = ({
     imageUrl,
@@ -255,7 +292,9 @@ export const buildProduct = ({
     price: ParsedPrice | null
     url?: string
 }): Product | null => {
-    if (!name || !imageUrl || !price) return null
+    if (!name || !imageUrl || !price) {
+        return null
+    }
 
     return {
         marketplaceName: getPageMarketplaceName(),
@@ -266,4 +305,22 @@ export const buildProduct = ({
         currency: price.currency,
         url: toAbsoluteUrl(url, window.location.href),
     }
+}
+
+const getFirstMetaContent = (selectors: string[]) => {
+    for (const selector of selectors) {
+        const content = getMetaContent(selector)
+
+        if (content) {
+            return content
+        }
+    }
+
+    return ''
+}
+
+const toPriceNumber = (text: string) => {
+    const value = Number(text)
+
+    return Number.isNaN(value) ? null : value
 }

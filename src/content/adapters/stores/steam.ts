@@ -1,4 +1,5 @@
-import type { MarketplaceAdapter } from '../../../types'
+import type { Product } from '@/utils/types'
+
 import {
     buildProduct,
     getCanonicalUrl,
@@ -15,72 +16,37 @@ const NAME_SELECTORS = ['.apphub_AppName', '#appHubAppName']
 const IMAGE_SELECTORS = ['meta[property="og:image"]', '.game_header_image_full', '.apphub_AppIcon img']
 const PRICE_SELECTORS = ['.discount_final_price', '.game_purchase_price', '.discount_original_price']
 
-const isSteamAppUrl = () => {
-    return /^\/app\/\d+(?:\/|$)/i.test(window.location.pathname)
-}
+const PRICE_OPTIONS = { allowFree: true, requireCurrency: false }
 
-const cleanName = (name: string) => {
-    return name.replace(/\s+on\s+Steam$/i, '').trim()
+export const parseSteamProduct = (): Product | null => {
+    if (!matchesAnyHostname(STEAM_DOMAINS) || !/^\/app\/\d+(?:\/|$)/i.test(window.location.pathname)) {
+        return null
+    }
+
+    return buildProduct({
+        name: getName(),
+        imageUrl: toAbsoluteUrl(getFirstElementValue(IMAGE_SELECTORS)),
+        price: getPrice(),
+        url: getCanonicalUrl(),
+    })
 }
 
 const getName = () => {
-    return cleanName(
-        getFirstElementValue(NAME_SELECTORS) || getMetaContent('meta[property="og:title"]') || document.title,
-    )
-}
+    const name = getFirstElementValue(NAME_SELECTORS) || getMetaContent('meta[property="og:title"]') || document.title
 
-const getImageUrl = () => {
-    return toAbsoluteUrl(getFirstElementValue(IMAGE_SELECTORS))
-}
-
-const getPriceElementText = (container: ParentNode) => {
-    return getFirstElementValue(PRICE_SELECTORS, container)
-}
-
-const getPriceFromPurchaseBlocks = () => {
-    const purchaseBlocks = Array.from(document.querySelectorAll<HTMLElement>('.game_area_purchase_game'))
-
-    for (const block of purchaseBlocks) {
-        const price = parsePriceText(getPriceElementText(block), {
-            allowFree: true,
-            requireCurrency: false,
-        })
-        if (price) return price
-    }
-
-    return null
+    return name.replace(/\s+on\s+Steam$/i, '').trim()
 }
 
 const getPrice = () => {
-    return (
-        getPriceFromPurchaseBlocks() ??
-        parsePriceText(document.querySelector<HTMLElement>('#game_area_purchase')?.textContent ?? '', {
-            allowFree: true,
-            requireCurrency: false,
-        })
-    )
-}
+    const purchaseBlocks = Array.from(document.querySelectorAll<HTMLElement>('.game_area_purchase_game'))
 
-const isProductPage = () => {
-    return matchesAnyHostname(STEAM_DOMAINS) && isSteamAppUrl() && Boolean(getName())
-}
+    for (const block of purchaseBlocks) {
+        const price = parsePriceText(getFirstElementValue(PRICE_SELECTORS, block), PRICE_OPTIONS)
 
-const parseProduct = () => {
-    if (!isProductPage()) return null
-
-    try {
-        return buildProduct({
-            name: getName(),
-            imageUrl: getImageUrl(),
-            price: getPrice(),
-            url: getCanonicalUrl(),
-        })
-    } catch {
-        return null
+        if (price) {
+            return price
+        }
     }
-}
 
-export const steamAdapter: MarketplaceAdapter = {
-    isProductPage,
-    parseProduct,
+    return parsePriceText(document.querySelector('#game_area_purchase')?.textContent ?? '', PRICE_OPTIONS)
 }

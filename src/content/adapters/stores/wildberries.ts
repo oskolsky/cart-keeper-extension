@@ -1,4 +1,5 @@
-import type { MarketplaceAdapter } from '../../../types'
+import type { Product } from '@/utils/types'
+
 import {
     buildProduct,
     getFirstElementValue,
@@ -9,16 +10,17 @@ import {
 } from '../helpers'
 
 const WILDBERRIES_DOMAINS = [
-    'wildberries.ru',
-    'wildberries.by',
-    'wildberries.kz',
     'wildberries.am',
-    'wildberries.uz',
-    'wildberries.kg',
-    'wildberries.tj',
+    'wildberries.by',
     'wildberries.ge',
+    'wildberries.kg',
+    'wildberries.kz',
+    'wildberries.ru',
+    'wildberries.tj',
+    'wildberries.uz',
 ]
 
+// Ordered from the most specific selector to plain headings.
 const NAME_SELECTORS = [
     '[class*="productTitle" i]',
     'h1.product-page__title',
@@ -37,11 +39,6 @@ const IMAGE_SELECTORS = [
     '.photo-zoom__preview img',
 ]
 
-const BASKET_VOLUME_LIMITS = [
-    143, 287, 431, 719, 1007, 1061, 1115, 1169, 1313, 1601, 1655, 1919, 2045, 2189, 2405, 2621, 2837, 3053, 3269,
-    3485, 3701, 3917, 4133,
-]
-
 const PRICE_SELECTORS = [
     '[class*="finalPrice" i]',
     '[class*="currentPrice" i]',
@@ -55,75 +52,53 @@ const PRICE_SELECTORS = [
     '[class*="final-price" i]',
 ]
 
-const getProductId = () => {
-    const match = window.location.pathname.match(/\/catalog\/(\d+)\/detail\.aspx/i)
+// Upper "vol" bounds of the image CDN hosts basket-01, basket-02 and so on, newer volumes go to the next host.
+const BASKET_VOLUME_LIMITS = [
+    143, 287, 431, 719, 1007, 1061, 1115, 1169, 1313, 1601, 1655, 1919, 2045, 2189, 2405, 2621, 2837, 3053, 3269, 3485,
+    3701, 3917, 4133,
+]
 
-    return match?.[1] ?? ''
-}
+export const parseWildberriesProduct = (): Product | null => {
+    if (!matchesAnyHostname(WILDBERRIES_DOMAINS)) {
+        return null
+    }
 
-const getProductUrl = () => {
     const productId = getProductId()
-    if (!productId) return window.location.href
 
-    return `${window.location.origin}/catalog/${productId}/detail.aspx`
+    if (!productId) {
+        return null
+    }
+
+    return buildProduct({
+        name: getFirstElementValue(NAME_SELECTORS),
+        imageUrl: toAbsoluteUrl(getFirstElementValue(IMAGE_SELECTORS)) || buildImageUrl(productId),
+        price: getPrice(),
+        url: `${window.location.origin}/catalog/${productId}/detail.aspx`,
+    })
 }
 
-const getBasketNumber = (volume: number) => {
-    const basketIndex = BASKET_VOLUME_LIMITS.findIndex(limit => volume <= limit)
-
-    return String(basketIndex === -1 ? BASKET_VOLUME_LIMITS.length + 1 : basketIndex + 1).padStart(2, '0')
-}
-
-const getImageUrlFromProductId = () => {
-    const productId = getProductId()
-    if (!productId) return ''
-
+export const buildImageUrl = (productId: string) => {
     const volume = Math.floor(Number(productId) / 100000)
     const part = Math.floor(Number(productId) / 1000)
-    if (!volume || !part) return ''
+
+    if (!volume || !part) {
+        return ''
+    }
 
     return `https://basket-${getBasketNumber(volume)}.wbbasket.ru/vol${volume}/part${part}/${productId}/images/big/1.webp`
 }
 
-const getName = () => {
-    return getFirstElementValue(NAME_SELECTORS)
+const getProductId = () => {
+    return window.location.pathname.match(/\/catalog\/(\d+)\/detail\.aspx/i)?.[1] ?? ''
 }
 
-const getImageUrl = () => {
-    return toAbsoluteUrl(getFirstElementValue(IMAGE_SELECTORS)) || getImageUrlFromProductId()
+const getBasketNumber = (volume: number) => {
+    const basketIndex = BASKET_VOLUME_LIMITS.findIndex(limit => volume <= limit)
+    const basketNumber = basketIndex === -1 ? BASKET_VOLUME_LIMITS.length + 1 : basketIndex + 1
+
+    return String(basketNumber).padStart(2, '0')
 }
 
 const getPrice = () => {
-    return (
-        getMetaParsedPrice() ??
-        getFirstParsedPrice(PRICE_SELECTORS, {
-            priceOptions: {
-                requireCurrency: false,
-            },
-        })
-    )
-}
-
-const isProductPage = () => {
-    return matchesAnyHostname(WILDBERRIES_DOMAINS) && Boolean(getProductId()) && Boolean(getName())
-}
-
-const parseProduct = () => {
-    if (!isProductPage()) return null
-
-    try {
-        return buildProduct({
-            name: getName(),
-            imageUrl: getImageUrl(),
-            price: getPrice(),
-            url: getProductUrl(),
-        })
-    } catch {
-        return null
-    }
-}
-
-export const wildberriesAdapter: MarketplaceAdapter = {
-    isProductPage,
-    parseProduct,
+    return getMetaParsedPrice() ?? getFirstParsedPrice(PRICE_SELECTORS, { priceOptions: { requireCurrency: false } })
 }

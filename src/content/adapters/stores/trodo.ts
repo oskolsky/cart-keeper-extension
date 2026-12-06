@@ -1,72 +1,40 @@
-import type { MarketplaceAdapter } from '../../../types'
-import {
-    buildProduct,
-    getFirstElementValue,
-    getFirstParsedPrice,
-    matchesAnyHostname,
-    toAbsoluteUrl,
-} from '../helpers'
+import type { Product } from '@/utils/types'
+
+import { buildProduct, getFirstElementValue, getFirstParsedPrice, matchesAnyHostname, toAbsoluteUrl } from '../helpers'
 
 const TRODO_DOMAINS = [
     'eurodel.no',
-    'trodo.com',
-    'trodo.se',
-    'trodo.fi',
-    'trodo.ee',
-    'trodo.lv',
-    'trodo.lt',
-    'trodo.fr',
-    'trodo.es',
-    'trodo.de',
-    'trodo.pl',
-    'trodo.dk',
-    'trodo.cz',
-    'trodo.nl',
-    'trodo.pt',
-    'trodo.it',
     'trodo.ae',
+    'trodo.com',
+    'trodo.cz',
+    'trodo.de',
+    'trodo.dk',
+    'trodo.ee',
+    'trodo.es',
+    'trodo.fi',
+    'trodo.fr',
+    'trodo.it',
+    'trodo.lt',
+    'trodo.lv',
+    'trodo.nl',
+    'trodo.pl',
+    'trodo.pt',
+    'trodo.se',
 ]
 
 const NAME_SELECTORS = ['.product-info h1']
 const IMAGE_SELECTORS = ['.product-img-block img']
 const PRICE_SELECTORS = ['.price-block .price']
 
-const getName = () => {
-    return getFirstElementValue(NAME_SELECTORS)
-}
-
-const getImageUrl = () => {
-    return toAbsoluteUrl(getFirstElementValue(IMAGE_SELECTORS))
-}
-
-const getPrice = () => {
-    return getFirstParsedPrice(PRICE_SELECTORS, {
-        priceOptions: {
-            requireCurrency: false,
-        },
-    })
-}
-
-const isProductPage = () => {
-    return matchesAnyHostname(TRODO_DOMAINS) && Boolean(getName())
-}
-
-const parseProduct = () => {
-    if (!isProductPage()) return null
-
-    try {
-        return buildProduct({
-            name: getName(),
-            imageUrl: getImageUrl(),
-            price: getPrice(),
-            url: window.location.href,
-        })
-    } catch {
+export const parseTrodoProduct = (): Product | null => {
+    if (!matchesAnyHostname(TRODO_DOMAINS)) {
         return null
     }
-}
 
-export const trodoAdapter: MarketplaceAdapter = {
-    isProductPage,
-    parseProduct,
+    return buildProduct({
+        name: getFirstElementValue(NAME_SELECTORS),
+        imageUrl: toAbsoluteUrl(getFirstElementValue(IMAGE_SELECTORS)),
+        price: getFirstParsedPrice(PRICE_SELECTORS, { priceOptions: { requireCurrency: false } }),
+        url: window.location.href,
+    })
 }

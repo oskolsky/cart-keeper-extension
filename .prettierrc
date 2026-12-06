@@ -11,7 +11,8 @@
     "bracketSpacing": true,
     "bracketSameLine": false,
     "arrowParens": "avoid",
-    "importOrder": ["^react((?!\\.css).)*$", "<THIRD_PARTY_MODULES>", "next/(.*)", "^@/(.*)$", "(.*).css", "^[./]"],
+    "importOrder": ["^react((?!\\.css).)*$", "<THIRD_PARTY_MODULES>", "^@/(.*)$", "(.*).css", "^[./]"],
     "importOrderSeparation": true,
-    "importOrderSortSpecifiers": true
+    "importOrderSortSpecifiers": true,
+    "tailwindStylesheet": "./src/index.css"
 }

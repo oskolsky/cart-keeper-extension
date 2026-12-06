@@ -1,10 +1,11 @@
-import type { MarketplaceAdapter } from '../../../types'
+import type { Product } from '@/utils/types'
+
 import {
     buildProduct,
     getFirstElementValue,
     getFirstParsedPrice,
-    getMetaParsedPrice,
     getMetaContent,
+    getMetaParsedPrice,
     matchesAnyHostname,
     parseCurrency,
     parsePriceValue,
@@ -12,33 +13,35 @@ import {
 } from '../helpers'
 
 const AMAZON_DOMAINS = [
-    'amazon.com',
-    'amazon.co.uk',
-    'amazon.de',
-    'amazon.fr',
-    'amazon.it',
-    'amazon.es',
-    'amazon.ca',
-    'amazon.com.au',
-    'amazon.co.jp',
-    'amazon.in',
-    'amazon.nl',
-    'amazon.se',
-    'amazon.pl',
-    'amazon.sg',
     'amazon.ae',
-    'amazon.sa',
-    'amazon.eg',
+    'amazon.ca',
+    'amazon.co.jp',
+    'amazon.co.uk',
+    'amazon.co.za',
+    'amazon.com',
+    'amazon.com.au',
+    'amazon.com.be',
     'amazon.com.br',
     'amazon.com.mx',
     'amazon.com.tr',
-    'amazon.com.be',
+    'amazon.de',
+    'amazon.eg',
+    'amazon.es',
+    'amazon.fr',
     'amazon.ie',
-    'amazon.co.za',
+    'amazon.in',
+    'amazon.it',
+    'amazon.nl',
+    'amazon.pl',
+    'amazon.sa',
+    'amazon.se',
+    'amazon.sg',
 ]
 
 const NAME_SELECTORS = ['#productTitle', '#title #productTitle', 'h1 span#title']
 const IMAGE_SELECTORS = ['#landingImage', '#imgTagWrapperId img', '#main-image-container img']
+
+// Ordered by how reliably the block shows the price to pay.
 const PRICE_SELECTORS = [
     '#corePrice_feature_div .a-price .a-offscreen',
     '#corePriceDisplay_desktop_feature_div .a-price .a-offscreen',
@@ -62,17 +65,30 @@ const PRICE_BLOCK_SELECTORS = [
     '.reinventPricePriceToPayMargin .a-price',
 ]
 
+export const parseAmazonProduct = (): Product | null => {
+    if (!matchesAnyHostname(AMAZON_DOMAINS)) {
+        return null
+    }
+
+    const asin = getAsinFromPath()
+
+    if (!asin) {
+        return null
+    }
+
+    return buildProduct({
+        name: getName(),
+        imageUrl: getImageUrl(),
+        price: getPrice(),
+        // The short /dp/ link drops the product slug and the search context from the address.
+        url: `${window.location.origin}/dp/${asin}`,
+    })
+}
+
 const getAsinFromPath = () => {
     const match = window.location.pathname.match(/\/(?:dp|gp\/product|product)\/([A-Z0-9]{10})(?:[/?]|$)/i)
 
     return match?.[1]?.toUpperCase() ?? ''
-}
-
-const getProductUrl = () => {
-    const asin = getAsinFromPath()
-    if (!asin) return window.location.href
-
-    return `${window.location.origin}/dp/${asin}`
 }
 
 const getName = () => {
@@ -89,62 +105,33 @@ const getImageUrl = () => {
         image?.src ||
         getMetaContent('meta[property="og:image"]')
 
-    return toAbsoluteUrl(imageUrl ?? '')
-}
-
-const getPriceFromPriceBlocks = () => {
-    for (const priceBlock of PRICE_BLOCK_SELECTORS.flatMap(selector =>
-        Array.from(document.querySelectorAll<HTMLElement>(selector)),
-    )) {
-        const symbol = getFirstElementValue(['.a-price-symbol'], priceBlock)
-        const whole = getFirstElementValue(['.a-price-whole'], priceBlock)
-        const fraction = getFirstElementValue(['.a-price-fraction'], priceBlock)
-        const currency = parseCurrency(symbol)
-        const value = parsePriceValue(fraction ? `${whole}.${fraction}` : whole)
-
-        if (value !== null) {
-            return {
-                currency,
-                value,
-            }
-        }
-    }
-
-    return null
+    return toAbsoluteUrl(imageUrl)
 }
 
 const getPrice = () => {
     return (
         getMetaParsedPrice() ??
         getPriceFromPriceBlocks() ??
-        getFirstParsedPrice(PRICE_SELECTORS, {
-            priceOptions: {
-                requireCurrency: false,
-            },
-        })
+        getFirstParsedPrice(PRICE_SELECTORS, { priceOptions: { requireCurrency: false } })
     )
 }
 
-const isProductPage = () => {
-    return matchesAnyHostname(AMAZON_DOMAINS) && Boolean(getAsinFromPath()) && Boolean(getName())
-}
+// Amazon splits a price into symbol, whole and fraction elements.
+const getPriceFromPriceBlocks = () => {
+    const priceBlocks = PRICE_BLOCK_SELECTORS.flatMap(selector =>
+        Array.from(document.querySelectorAll<HTMLElement>(selector)),
+    )
 
-const parseProduct = () => {
-    if (!isProductPage()) return null
+    for (const priceBlock of priceBlocks) {
+        const symbol = getFirstElementValue(['.a-price-symbol'], priceBlock)
+        const whole = getFirstElementValue(['.a-price-whole'], priceBlock)
+        const fraction = getFirstElementValue(['.a-price-fraction'], priceBlock)
+        const value = parsePriceValue(fraction ? `${whole}.${fraction}` : whole)
 
-    try {
-        return buildProduct({
-            name: getName(),
-            imageUrl: getImageUrl(),
-            price: getPrice(),
-            url: getProductUrl(),
-        })
-    } catch {
-        return null
+        if (value !== null) {
+            return { currency: parseCurrency(symbol), value }
+        }
     }
-}
 
-export const amazonAdapter: MarketplaceAdapter = {
-    isProductPage,
-    parseProduct,
+    return null
 }

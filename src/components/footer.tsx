@@ -22,7 +22,7 @@ export const Footer = () => {
                     target="_blank"
                     rel="noreferrer"
                     aria-label="Contact author on LinkedIn"
-                    className="flex items-center gap-1.5 font-medium hover:text-gray-600"
+                    className="font-medium hover:text-gray-600"
                 >
                     Contact
                 </a>

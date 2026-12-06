@@ -1,17 +1,13 @@
-import { SaveProductButton } from './SaveProductButton'
+import { HeaderSaveButton } from './components/header-save-button'
 
 type HeaderProps = {
-    saveLabel: string
     savedProductsCount: number
-    hasCurrentProduct: boolean
-    onSaveProduct: () => void
+    canSave: boolean
+    isCurrentProductSaved: boolean
+    onSaveProduct: () => Promise<void>
 }
 
-const getSavedProductsLabel = (count: number) => {
-    return count === 1 ? 'In your cart · 1 item' : `In your cart · ${count} items`
-}
-
-export const Header = ({ saveLabel, savedProductsCount, hasCurrentProduct, onSaveProduct }: HeaderProps) => {
+export const Header = ({ savedProductsCount, canSave, isCurrentProductSaved, onSaveProduct }: HeaderProps) => {
     return (
         <div className="sticky top-0 z-20 bg-white px-5">
             <div className="flex items-center justify-between py-5">
@@ -24,12 +20,18 @@ export const Header = ({ saveLabel, savedProductsCount, hasCurrentProduct, onSav
                         </div>
                     </div>
                 </div>
-                <div className="flex items-center gap-2">
-                    <SaveProductButton label={saveLabel} isDisabled={!hasCurrentProduct} onClick={onSaveProduct} />
-                </div>
+                <HeaderSaveButton
+                    label={isCurrentProductSaved ? 'Update' : 'Add'}
+                    isDisabled={!canSave}
+                    onClick={onSaveProduct}
+                />
             </div>
 
             <hr className="border-gray-300" />
         </div>
     )
+}
+
+const getSavedProductsLabel = (count: number) => {
+    return count === 1 ? 'In your cart · 1 item' : `In your cart · ${count} items`
 }

@@ -1,4 +1,4 @@
-export { amazonAdapter } from './amazon'
-export { steamAdapter } from './steam'
-export { trodoAdapter } from './trodo'
-export { wildberriesAdapter } from './wildberries'
+export { parseAmazonProduct } from './amazon'
+export { parseSteamProduct } from './steam'
+export { parseTrodoProduct } from './trodo'
+export { parseWildberriesProduct } from './wildberries'
