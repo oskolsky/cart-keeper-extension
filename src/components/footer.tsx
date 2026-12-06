@@ -1,6 +1,6 @@
-const HOW_IT_WORKS_URL = '/how-it-works.html'
+const HOW_IT_WORKS_URL = '/pages/how-it-works.html'
 const LINKEDIN_URL = 'https://www.linkedin.com/in/oskolsky/'
-const PRIVACY_POLICY_URL = '/privacy-policy.html'
+const PRIVACY_POLICY_URL = '/pages/privacy-policy.html'
 
 export const Footer = () => {
     return (
@@ -22,7 +22,7 @@ export const Footer = () => {
                     target="_blank"
                     rel="noreferrer"
                     aria-label="Contact author on LinkedIn"
-                    className="flex items-center gap-1.5 font-medium hover:text-gray-600"
+                    className="font-medium hover:text-gray-600"
                 >
                     Contact
                 </a>

@@ -1,94 +1,71 @@
 # Cart Keeper
 
-A Chrome extension that lets you save products from online stores into one local list.
+A Chrome extension that saves products from online stores into one local list.
 
 [![Main Screenshot](./public/images/promo.jpg)](./public/images/promo.jpg)
 
 ## Features
 
-- Save products directly from schema.org product pages and supported store-specific product pages
-- Detect strict generic product pages when schema.org is missing
-- Store-specific fallback integrations: Trodo, Steam, Amazon, Wildberries
-- View saved products in a clean popup UI
-- Groups saved products by marketplace
-- Displays product image, price, and last save date
-- Stores data locally in the browser (no backend)
-- Updates existing products instead of creating duplicates
+- Saves products from store pages with a dedicated integration (Trodo, Steam, Amazon, Wildberries), from pages with schema.org product data, and from pages with strong generic product signals
+- Colors the toolbar icon when the current page can be saved
+- Groups saved products by store and shows the image, price and last save date
+- Updates a product that is already saved instead of adding a duplicate
+- Keeps everything in the browser (`chrome.storage.local`), there is no backend
 
----
+## How it works
 
-## How It Works
+When the popup opens, Cart Keeper asks the content script of the active tab for the product on the page. Saving stores the product name, image URL, price, currency, product URL, store name, store URL and the save date. Product URLs are stored without tracking parameters, so the same product is never saved twice.
 
-Cart Keeper checks the active tab and enables the extension action when the current page looks like a product page.
-When a product is saved, the extension stores the product name, image URL, price, currency, product URL, marketplace name,
-marketplace URL, and last save date in `chrome.storage.local`.
+Products are detected in three steps, the first match wins:
 
-Product detection has three layers:
+1. **Store integrations.** Parsers for stores with a known layout: Trodo, Steam, Amazon and Wildberries.
+2. **schema.org data.** JSON-LD or microdata with a `Product` and an `Offer`, which many stores publish for search engines.
+3. **Generic signals.** A buy or add-to-cart button, a title, an image and a price with a currency.
 
-1. **Store-specific integrations** — first, Cart Keeper checks supported store adapters, such as Trodo, Steam, Amazon, and Wildberries, where the product layout is known.
-2. **schema.org product data** — if there is no store-specific match, Cart Keeper looks for structured product data with an offer. This is the most reliable generic path because many stores expose `Product` and `Offer` data for search engines.
-3. **Generic product signals** — if there is no supported adapter or schema.org data, Cart Keeper looks for strong signals such as a product title, image, price, and buy/add-to-cart controls.
+The user-facing explanation is on the [How it works](./pages/how-it-works.html) page.
 
-See the user-facing [How it works](./public/how-it-works.html) page for the short product explanation.
+## Development
 
-## Installation (Development)
-
-### 1. Clone the repository
+### Setup
 
 ```bash
-git clone https://github.com/your-username/cart-keeper-extension.git
+git clone https://github.com/oskolsky/cart-keeper-extension.git
 cd cart-keeper-extension
-```
-
-### 2. Install dependencies
-
-```bash
 npm install
-```
-
-### 3. Build the extension
-
-```bash
 npm run build
 ```
 
-### 4. Load the extension in Chrome
+Then load the extension in Chrome:
 
-1. Open Chrome and navigate to `chrome://extensions`
-2. Enable "Developer mode"
-3. Click "Load unpacked"
-4. Select the `dist` folder from the project directory
+1. Open `chrome://extensions`.
+2. Turn on **Developer mode**.
+3. Click **Load unpacked** and select the `dist` folder.
 
-### 5. Usage
+After a rebuild, press the reload button on the extension card and reload open store tabs, because pages keep the old content script until they are reloaded.
 
-1. Open a product page.
-2. Click the extension icon.
-3. Press **Add** when Cart Keeper detects a product.
-4. Press **Update** if the product is already saved and you want to refresh its data.
-5. Use the popup list to open or remove saved products.
+### Scripts
 
-### 6. Tech Stack
+| Command             | What it does                                         |
+| ------------------- | ---------------------------------------------------- |
+| `npm run dev`       | Popup on the Vite dev server, without extension APIs |
+| `npm run build`     | Production build into `dist`                         |
+| `npm run typecheck` | TypeScript check                                     |
+| `npm run lint`      | ESLint                                               |
+| `npm run format`    | Prettier                                             |
+| `npm test`          | Vitest                                               |
 
-1. React
-2. TypeScript
-3. Vite
-4. Tailwind CSS
-5. Chrome Extension Manifest V3
+### Tech stack
 
-### 7. Marketplace integrations
+React, TypeScript, Vite, Tailwind CSS, Vitest, Chrome Extension Manifest V3.
 
-Marketplace support is split into three layers:
+### Adding a store integration
 
-1. Add a content adapter in `src/content/adapters/stores` when a store needs a dedicated parser.
-2. Register store-specific adapters before the generic adapters in `src/content/adapters/index.ts`.
-3. Use the default schema.org adapter for stores that expose product data.
-4. Keep the generic adapter last because it is heuristic-based.
+1. Add a parser in `src/content/adapters/stores` that returns a `Product` or `null` (see `trodo.ts` for the smallest example).
+2. Export it from `src/content/adapters/stores/index.ts`.
+3. Add it to `PRODUCT_PARSERS` in `src/content/adapters/index.ts` before the schema.org and generic parsers.
 
-Adapters are responsible for detecting product pages and returning a normalized `Product`.
+Project structure and code rules are described in [AGENTS.md](./AGENTS.md).
 
-### 8. Privacy
+## Privacy
 
-This extension does not collect or transmit any user data.
-All data is stored locally in the browser.
-
-See [Privacy Policy](./privacy-policy.md) for more details.
+Cart Keeper does not collect or send user data. Everything is stored locally in the browser. See the [Privacy Policy](./privacy-policy.md).

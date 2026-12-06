@@ -1,14 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import '@fontsource-variable/inter';
 @import 'tailwindcss';
 
-:root {
-    --font-inter: 'Inter', sans-serif;
-    --font-sans: var(--font-inter);
+@theme {
+    --font-sans: 'Inter Variable', sans-serif;
+    --color-accent: #0f766e;
+    --color-accent-hover: #115e59;
 }
 
 html,
 body,
 #root {
-    margin: 0;
     overflow: hidden;
 }

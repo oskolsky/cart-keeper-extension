@@ -1,23 +1,31 @@
-import type { MarketplaceAdapter } from '../../types'
-import { genericProductAdapter } from './genericProduct'
-import { schemaOrgAdapter } from './schemaOrg'
-import { amazonAdapter, steamAdapter, trodoAdapter, wildberriesAdapter } from './stores'
+import type { Product } from '@/utils/types'
 
-const adapters: MarketplaceAdapter[] = [
-    trodoAdapter,
-    steamAdapter,
-    amazonAdapter,
-    wildberriesAdapter,
-    schemaOrgAdapter,
-    genericProductAdapter,
+import { parseGenericProduct } from './generic-product'
+import { parseSchemaOrgProduct } from './schema-org'
+import { parseAmazonProduct, parseSteamProduct, parseTrodoProduct, parseWildberriesProduct } from './stores'
+
+// Store parsers know their page layouts, so they run first. The heuristic generic parser always runs last.
+const PRODUCT_PARSERS: (() => Product | null)[] = [
+    parseTrodoProduct,
+    parseSteamProduct,
+    parseAmazonProduct,
+    parseWildberriesProduct,
+    parseSchemaOrgProduct,
+    parseGenericProduct,
 ]
 
-export const parseProductFromAdapters = () => {
-    for (const adapter of adapters) {
-        if (!adapter.isProductPage()) continue
+export const parseProductFromPage = () => {
+    for (const parseProduct of PRODUCT_PARSERS) {
+        try {
+            const product = parseProduct()
 
-        const product = adapter.parseProduct()
-        if (product) return product
+            if (product) {
+                return product
+            }
+        } catch (error) {
+            // A store can change its markup at any time, one broken parser must not stop the others.
+            console.error('Cart Keeper failed to parse the product', error)
+        }
     }
 
     return null

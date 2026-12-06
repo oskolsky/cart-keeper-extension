@@ -18,17 +18,13 @@ const TRACKING_PARAM_NAMES = new Set([
     'wbraid',
 ])
 
-const isTrackingParam = (name: string) => {
-    const normalizedName = name.toLowerCase()
+const TRACKING_PARAM_PREFIXES = ['utm_', '_oak_', 'refer_']
 
-    return (
-        normalizedName.startsWith('utm_') ||
-        normalizedName.startsWith('_oak_') ||
-        normalizedName.startsWith('refer_') ||
-        TRACKING_PARAM_NAMES.has(normalizedName)
-    )
-}
+const UTM_SOURCE = 'cart_keeper_extension'
 
+// Normalizing
+
+/** Drops tracking params and the hash and sorts the rest, so one product always gets one URL. */
 export const normalizeProductUrl = (url: string) => {
     try {
         const normalizedUrl = new URL(url)
@@ -42,11 +38,35 @@ export const normalizeProductUrl = (url: string) => {
         normalizedUrl.searchParams.sort()
 
         return normalizedUrl.toString()
-    } catch {
+    } catch (error) {
         return url
     }
 }
 
 export const isSameProductUrl = (firstUrl: string, secondUrl: string) => {
     return normalizeProductUrl(firstUrl) === normalizeProductUrl(secondUrl)
+}
+
+// Building
+
+export const buildTrackedProductUrl = (url: string) => {
+    try {
+        const trackedUrl = new URL(normalizeProductUrl(url))
+        trackedUrl.searchParams.set('utm_source', UTM_SOURCE)
+
+        return trackedUrl.toString()
+    } catch (error) {
+        const separator = url.includes('?') ? '&' : '?'
+
+        return `${url}${separator}utm_source=${UTM_SOURCE}`
+    }
+}
+
+const isTrackingParam = (name: string) => {
+    const normalizedName = name.toLowerCase()
+
+    return (
+        TRACKING_PARAM_PREFIXES.some(prefix => normalizedName.startsWith(prefix)) ||
+        TRACKING_PARAM_NAMES.has(normalizedName)
+    )
 }
