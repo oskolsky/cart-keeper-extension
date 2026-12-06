@@ -10,8 +10,14 @@ export type Product = {
     url: string
 }
 
+export type PriceHistoryPoint = {
+    price: number
+    checkedAt: string
+}
+
 export type SavedProduct = Product & {
     savedAt: string
+    priceHistory?: PriceHistoryPoint[]
 }
 
 // Messages
