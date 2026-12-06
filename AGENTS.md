@@ -6,8 +6,8 @@ Chrome extension (Manifest V3) that saves products from online stores into one l
 
 - The popup shows saved products grouped by store and an **Add** / **Update** button for the product on the active tab.
 - The toolbar icon is colored on pages where a product can be saved and gray elsewhere.
-- Product detection order: store integrations, then schema.org data, then generic page signals. The README, `public/how-it-works.html` and `src/content/adapters/index.ts` must describe the same order.
-- Privacy promise (`privacy-policy.md`, `public/privacy-policy.html`): nothing leaves the browser, no third-party services. Do not add network requests, remote fonts or analytics without updating both policy files and the store listing.
+- Product detection order: store integrations, then schema.org data, then generic page signals. The README, `pages/how-it-works.html` and `src/content/adapters/index.ts` must describe the same order.
+- Privacy promise (`privacy-policy.md` and `pages/privacy-policy.html`, keep them in sync): nothing leaves the browser, no third-party services. Do not add network requests, remote fonts or analytics without updating both policy files and the store listing.
 
 ## Code map
 
@@ -24,12 +24,13 @@ src/
   utils/helpers/                   pure logic: product URLs, store grouping, formatting
   utils/hooks/                     hooks shared by several components
   utils/active-tab.ts              asks the active tab's content script for its product
-public/                            manifest, icons, static pages, store screenshots (copied to dist as is)
+pages/                             static pages (how it works, privacy policy), built by Vite with src/pages.css
+public/                            manifest, icons, store screenshots (copied to dist as is)
 ```
 
 ### Build entries
 
-`vite.config.ts` builds three entries with fixed names that `public/manifest.json` references: `popup` (`index.html`), `content.js`, `background.js`.
+`vite.config.ts` builds the popup (`index.html`), the two static pages in `pages/`, `content.js` and `background.js`. The manifest references `index.html`, `content.js` and `background.js` by these fixed names; the popup footer links to `/pages/how-it-works.html` and `/pages/privacy-policy.html`.
 
 - `content.js` runs as a classic script, so it must not share runtime code with the popup: Rollup would move it into a chunk and `content.js` would start with an `import`. Code under `src/content` imports only types from `@/`; ESLint enforces this. After a build, `dist/content.js` must not contain `import`.
 - `background.js` is a module service worker and may import shared code.
@@ -64,6 +65,10 @@ The owner's `ts-react-code-style` skill applies, adapted to a web extension with
 - `catch (error)` always; awaited actions log `console.error('Failed to <action>', error)`.
 - Comments explain why, not what. No commented-out code.
 - Prettier: 4 spaces, single quotes, no semicolons, trailing commas, 120 columns. `public/` is not formatted by Prettier.
+
+## Static pages
+
+`pages/how-it-works.html` and `pages/privacy-policy.html` use `src/pages.css` only, no inline styles. They share the scale of the Trodo Favorites pages with the popup's colors: body 14/20, lead 16/24 (`.lead`), meta 13/20 (`.meta`), h1 34/42 with -0.7 px tracking, section headings 18/24 with a divider above, links in the accent color at weight 500 without underline, 680 px reading width.
 
 ## Tests
 

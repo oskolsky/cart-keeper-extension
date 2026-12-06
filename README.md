@@ -22,7 +22,7 @@ Products are detected in three steps, the first match wins:
 2. **schema.org data.** JSON-LD or microdata with a `Product` and an `Offer`, which many stores publish for search engines.
 3. **Generic signals.** A buy or add-to-cart button, a title, an image and a price with a currency.
 
-The user-facing explanation is on the [How it works](./public/how-it-works.html) page.
+The user-facing explanation is on the [How it works](./pages/how-it-works.html) page.
 
 ## Development
 

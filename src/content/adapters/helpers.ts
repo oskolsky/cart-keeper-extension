@@ -1,11 +1,11 @@
 import type { Product } from '@/utils/types'
 
-export type ParsedPrice = {
+type ParsedPrice = {
     currency: string
     value: number
 }
 
-export type PriceTextOptions = {
+type PriceTextOptions = {
     allowFree?: boolean
     requireCurrency?: boolean
 }
@@ -108,14 +108,6 @@ export const matchesAnyHostname = (domains: string[]) => {
     return domains.some(domain => hostname === domain || hostname.endsWith(`.${domain}`))
 }
 
-export const getPageMarketplaceName = () => {
-    return window.location.hostname.replace(/^www\./, '')
-}
-
-export const getPageMarketplaceUrl = () => {
-    return window.location.origin
-}
-
 export const getCanonicalUrl = () => {
     return document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href?.trim() || window.location.href
 }
@@ -176,10 +168,6 @@ export const getFirstElementValue = (selectors: string[], root: ParentNode = doc
 }
 
 // Prices
-
-export const normalizeText = (text: string) => {
-    return text.replace(/\s+/g, ' ').trim()
-}
 
 /** Reads the first number in the text. A single separator followed by three digits is a thousands separator. */
 export const parsePriceValue = (text: string) => {
@@ -323,4 +311,16 @@ const toPriceNumber = (text: string) => {
     const value = Number(text)
 
     return Number.isNaN(value) ? null : value
+}
+
+const getPageMarketplaceName = () => {
+    return window.location.hostname.replace(/^www\./, '')
+}
+
+const getPageMarketplaceUrl = () => {
+    return window.location.origin
+}
+
+const normalizeText = (text: string) => {
+    return text.replace(/\s+/g, ' ').trim()
 }

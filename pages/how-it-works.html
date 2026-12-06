@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>How Cart Keeper Works</title>
+        <link rel="stylesheet" href="/src/pages.css" />
+    </head>
+    <body>
+        <main>
+            <h1>How Cart Keeper Works</h1>
+            <p class="lead">
+                Cart Keeper is a small browser extension for saving products from online stores into one local list.
+            </p>
+
+            <h2>What it saves</h2>
+            <p>
+                When Cart Keeper recognizes a product page, it saves the product name, price, currency, image, product
+                link, store name, store link and the last save date. Saved products stay in your browser storage.
+            </p>
+
+            <h2>How products are detected</h2>
+            <p>Cart Keeper tries to understand the current page in three ways.</p>
+            <ol>
+                <li>
+                    <strong>Supported store integrations.</strong> First, Cart Keeper checks stores it knows, such as
+                    Trodo, Steam, Amazon and Wildberries, where the page layout can be read reliably.
+                </li>
+                <li>
+                    <strong>Structured product data.</strong> On other stores it looks for schema.org product data with
+                    an offer. Many stores publish this data so browsers and search engines can understand that the page
+                    is a product page.
+                </li>
+                <li>
+                    <strong>Generic product signals.</strong> If there is no supported integration or structured data,
+                    Cart Keeper looks for strong product-page signals such as a product title, price, image and a buy or
+                    add-to-cart button.
+                </li>
+            </ol>
+
+            <h2>How to use it</h2>
+            <ul>
+                <li>
+                    Open a product page in a store. The Cart Keeper icon turns colored when the product can be saved.
+                </li>
+                <li>Open Cart Keeper from the browser toolbar and press <strong>Add</strong>.</li>
+                <li>If the product is already saved, press <strong>Update</strong> to refresh its data.</li>
+                <li>
+                    Saved products are grouped by store. Click a product to open its page, or press
+                    <strong>Remove</strong> to delete it.
+                </li>
+            </ul>
+
+            <h2>Privacy</h2>
+            <p>
+                Cart Keeper does not send saved products to external servers. You can read more in the
+                <a href="/pages/privacy-policy.html">Privacy Policy</a>.
+            </p>
+        </main>
+    </body>
+</html>

@@ -1,6 +1,6 @@
 import type { Product, SavedProduct } from '@/utils/types'
 
-export type SavedProductsGroup = {
+type SavedProductsGroup = {
     key: string
     marketplaceName: string
     marketplaceUrl: string

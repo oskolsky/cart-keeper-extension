@@ -23,7 +23,7 @@ export const Header = ({ savedProductsCount, canSave, isCurrentProductSaved, onS
                 <HeaderSaveButton
                     label={isCurrentProductSaved ? 'Update' : 'Add'}
                     isDisabled={!canSave}
-                    onClick={onSaveProduct}
+                    onSave={onSaveProduct}
                 />
             </div>
 
