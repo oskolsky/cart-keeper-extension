@@ -1,15 +1,22 @@
 import { type ReactNode, useState } from 'react'
 
-import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react'
+import { ArrowDownIcon, ChevronDownIcon, ChevronRightIcon } from 'lucide-react'
 
 type SavedProductsListSectionProps = {
     children: ReactNode
     title: string
     count: number
     openRequestId: number
+    priceDropsCount: number
 }
 
-export const SavedProductsListSection = ({ children, title, count, openRequestId }: SavedProductsListSectionProps) => {
+export const SavedProductsListSection = ({
+    children,
+    title,
+    count,
+    openRequestId,
+    priceDropsCount,
+}: SavedProductsListSectionProps) => {
     const [handledOpenRequestId, setHandledOpenRequestId] = useState(openRequestId)
     const [isExpanded, setIsExpanded] = useState(openRequestId > 0)
 
@@ -40,7 +47,18 @@ export const SavedProductsListSection = ({ children, title, count, openRequestId
                     <ChevronIconComponent size={14} strokeWidth={2.4} className="shrink-0" aria-hidden="true" />
                     <span className="truncate">{title}</span>
                 </div>
-                <span className="text-xs font-semibold">{count}</span>
+                <div className="flex shrink-0 items-center gap-2">
+                    {priceDropsCount > 0 ? (
+                        <span
+                            className="flex items-center gap-0.5 rounded-full bg-price-down-surface px-1.5 py-0.5 text-[10px] leading-3 font-semibold text-price-down"
+                            aria-label={`${priceDropsCount} cheaper`}
+                        >
+                            <ArrowDownIcon size={10} strokeWidth={3} aria-hidden="true" />
+                            {priceDropsCount}
+                        </span>
+                    ) : null}
+                    <span className="text-xs font-semibold">{count}</span>
+                </div>
             </button>
             {isExpanded ? <div>{children}</div> : null}
         </>

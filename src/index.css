@@ -5,6 +5,10 @@
     --font-sans: 'Inter Variable', sans-serif;
     --color-accent: #0f766e;
     --color-accent-hover: #115e59;
+    --color-price-down: var(--color-emerald-700);
+    --color-price-down-surface: var(--color-emerald-50);
+    --color-price-up: var(--color-amber-700);
+    --color-price-up-surface: var(--color-amber-50);
 }
 
 html,
