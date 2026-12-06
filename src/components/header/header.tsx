@@ -15,7 +15,7 @@ export const Header = ({ savedProductsCount, canSave, isCurrentProductSaved, onS
                     <img src="icons/128.png" alt="" className="size-9 shrink-0" />
                     <div className="min-w-0">
                         <div className="truncate text-base leading-5 font-semibold text-gray-900">Cart Keeper</div>
-                        <div className="truncate text-[11px] leading-4 font-medium tracking-wide text-gray-400 uppercase">
+                        <div className="truncate text-[11px] leading-4 font-medium text-gray-400">
                             {getSavedProductsLabel(savedProductsCount)}
                         </div>
                     </div>

@@ -66,6 +66,10 @@ The owner's `ts-react-code-style` skill applies, adapted to a web extension with
 - Comments explain why, not what. No commented-out code.
 - Prettier: 4 spaces, single quotes, no semicolons, trailing commas, 120 columns. `public/` is not formatted by Prettier.
 
+## Product cards
+
+Saved product cards use the sizes and spacing of the Trodo Favorites cards, with Cart Keeper's own colors: 60 px image, 20 px between the image and the text and 20 px above and below each card, no extra side padding, name 14/20 weight 500, save date 12/16 in normal case, price 14/20, Remove 14/20 weight 500.
+
 ## Static pages
 
 `pages/how-it-works.html` and `pages/privacy-policy.html` use `src/pages.css` only, no inline styles. They share the scale of the Trodo Favorites pages with the popup's colors: body 14/20, lead 16/24 (`.lead`), meta 13/20 (`.meta`), h1 34/42 with -0.7 px tracking, section headings 18/24 with a divider above, links in the accent color at weight 500 without underline, 680 px reading width.

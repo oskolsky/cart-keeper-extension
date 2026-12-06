@@ -16,12 +16,12 @@ export const SavedProductsListItem = ({ item, onRemove }: SavedProductsListItemP
     const handleRemove = useSinglePress(() => onRemove(item.url))
 
     return (
-        <div className="flex gap-x-5 border-b border-gray-200 px-3 py-5 last:border-0">
+        <div className="flex gap-x-5 border-b border-gray-200 py-5 last:border-0">
             <a href={productUrl} target="_blank" rel="noreferrer" className="shrink-0">
                 {item.imageUrl ? (
-                    <img src={item.imageUrl} alt={item.name} className="size-16 object-cover object-center" />
+                    <img src={item.imageUrl} alt={item.name} className="size-15 object-cover object-center" />
                 ) : (
-                    <div className="flex size-16 items-center justify-center bg-gray-100 text-gray-300">
+                    <div className="flex size-15 items-center justify-center bg-gray-100 text-gray-300">
                         <ImageOffIcon size={24} aria-label={item.name} />
                     </div>
                 )}
@@ -37,7 +37,7 @@ export const SavedProductsListItem = ({ item, onRemove }: SavedProductsListItemP
                     >
                         {item.name}
                     </a>
-                    <div className="text-xs text-gray-400 uppercase">{formatSavedAt(item.savedAt)}</div>
+                    <div className="text-xs text-gray-400">{formatSavedAt(item.savedAt)}</div>
                 </div>
 
                 <div className="flex min-w-0 items-center justify-between gap-3">
@@ -45,7 +45,7 @@ export const SavedProductsListItem = ({ item, onRemove }: SavedProductsListItemP
 
                     <button
                         type="button"
-                        className="cursor-pointer text-sm font-medium text-accent hover:text-accent-hover"
+                        className="shrink-0 cursor-pointer text-sm font-medium text-accent hover:text-accent-hover"
                         aria-label={`Remove ${item.name}`}
                         onClick={handleRemove}
                     >
